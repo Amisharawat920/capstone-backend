@@ -1,7 +1,8 @@
+const path = require('path');
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 
-dotenv.config();
+dotenv.config({ path: path.join(__dirname, '.env') });
 
 const BASE_URL = 'http://localhost:5000/api';
 
@@ -24,6 +25,10 @@ async function runTestSuite() {
   }
 
   try {
+    // Start Express server in-process for testing
+    require('./server');
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+
     // 1. Health Check
     console.log('[1/9] Testing System Health Check...');
     const healthRes = await fetch(`${BASE_URL}/health`);
@@ -93,6 +98,9 @@ async function runTestSuite() {
       body: JSON.stringify({ refreshToken: currentRefreshToken }),
     });
     const refreshData = await refreshRes.json();
+    if (refreshRes.status !== 200) {
+      console.log('    [REFRESH_DEBUG]:', refreshRes.status, refreshData);
+    }
     assert(refreshRes.status === 200, 'Refresh token returns 200 OK');
     assert(!!refreshData.accessToken, 'Issued new refreshed access token');
     assert(!!refreshData.refreshToken, 'Issued rotated refresh token');

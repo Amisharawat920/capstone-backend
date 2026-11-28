@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const ErrorResponse = require('../utils/errorResponse');
 const { generateAccessToken, generateRefreshToken } = require('../utils/jwtUtils');
@@ -126,7 +127,6 @@ const refreshToken = async (req, res, next) => {
       return next(new ErrorResponse('Refresh token is required', 401));
     }
 
-    const jwt = require('jsonwebtoken');
     let decoded;
     try {
       decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET || 'spendwise_jwt_refresh_secret_fallback');

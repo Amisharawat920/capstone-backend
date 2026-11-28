@@ -7,8 +7,8 @@ const path = require('path');
 const fs = require('fs');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
-// Load environment variables
-dotenv.config();
+// Load environment variables relative to this directory
+dotenv.config({ path: path.join(__dirname, '.env') });
 
 // Connect to MongoDB
 connectDB();
@@ -48,12 +48,12 @@ app.use('/api/budgets', require('./routes/budgetRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 
 // Serve Frontend static files if built
-const clientDistPath = path.join(__dirname, 'client', 'dist');
-if (fs.existsSync(clientDistPath)) {
-  app.use(express.static(clientDistPath));
+const frontendDistPath = path.join(__dirname, '..', 'frontend', 'dist');
+if (fs.existsSync(frontendDistPath)) {
+  app.use(express.static(frontendDistPath));
   app.use((req, res, next) => {
     if (req.method === 'GET' && !req.path.startsWith('/api')) {
-      return res.sendFile(path.join(clientDistPath, 'index.html'));
+      return res.sendFile(path.join(frontendDistPath, 'index.html'));
     }
     next();
   });
